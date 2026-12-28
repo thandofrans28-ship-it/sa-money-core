@@ -1,0 +1,21 @@
+# `sa_money_core` Integration Guide (Flutter / Dart)
+
+`sa_money_core` is a **zero-dependency**, pure-Dart integer-cent financial arithmetic library built for South African ZAR applications (`Kwota`, `Stokvela`, invoicing, micro-lending, and budgeting).
+
+## Why Integer Cents?
+Floating-point `double` arithmetic silently loses cents on VAT, discounts, and multi-way splits. `Money` is a Dart `extension type const Money(int cents)` with zero runtime wrapper overhead.
+
+## Core Modules
+1. **`Money` (`lib/src/money.dart`):** Exact integer-cent arithmetic, half-up rounding, `Money.parse` (SA space-group / comma-decimal + machine period-decimal), and penny-perfect `allocate(List<int> weights)`.
+2. **`VatBreakdown` (`lib/src/vat.dart`):** SARS-compliant 15% `VatRate.standard()` + custom rates, `TaxTreatment` (`standard`, `zeroRated`, `exempt`), proportional discount apportionment, and SARS s64 `fromInclusive`.
+3. **`InvoiceCalculator` (`lib/src/invoice.dart`):** Mixed-VAT line-item invoices, per-line discounts, partial payment reconciliation, and budget variance.
+4. **`LoanCalculator` (`lib/src/loan.dart`):** Simple/compound interest and penny-perfect monthly `amortisationSchedule` whose final period absorbs sub-cent residuals so `sum(principal) == originalPrincipal`.
+5. **`CashFlowCalculator` (`lib/src/cashflow.dart`):** `effectiveAnnualRate`, `netPresentValue`, safeguarded `internalRateOfReturn`, `savingsFutureValue`, and `inflationAdjustedRealValue`.
+6. **`Zar` (`lib/src/zar.dart`):** South African currency formatting (`R 1 234,56`) and exact English words (`one rand and one cent`).
+
+## Quick Start
+See [`example/kwota_stokvela_example.dart`](../example/kwota_stokvela_example.dart) and run:
+```bash
+dart run example/kwota_stokvela_example.dart
+dart test -r expanded
+```
