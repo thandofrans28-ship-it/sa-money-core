@@ -1,0 +1,13 @@
+name: sa_money_core
+description: Zero-dependency pure-Dart South African integer-cent money, SARS VAT, allocation, and ZAR formatting primitives.
+version: 0.2.0-dev
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dependencies: {}
+
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.25.0
