@@ -12,6 +12,10 @@ Floating-point `double` arithmetic silently loses cents on VAT, discounts, and m
 4. **`LoanCalculator` (`lib/src/loan.dart`):** Simple/compound interest and penny-perfect monthly `amortisationSchedule` whose final period absorbs sub-cent residuals so `sum(principal) == originalPrincipal`.
 5. **`CashFlowCalculator` (`lib/src/cashflow.dart`):** `effectiveAnnualRate`, `netPresentValue`, safeguarded `internalRateOfReturn`, `savingsFutureValue`, and `inflationAdjustedRealValue`.
 6. **`Zar` (`lib/src/zar.dart`):** South African currency formatting (`R 1 234,56`) and exact English words (`one rand and one cent`).
+7. **`MoneyRounding` (`lib/src/rounding.dart`):** Explicit commercial `halfUp`, banker's `halfEven`, `floor`, and `ceiling` rounding policies with IEEE 754 half-cent epsilon protection.
+8. **`SaBusinessDays` (`lib/src/sa_business_days.dart`):** Statutory South African public holidays (Public Holidays Act 36 of 1994, including Sunday-to-Monday observance and computus Easter).
+9. **`StokvelLedger` (`lib/src/stokvel.dart`):** Exact-cent proportional year-end stokvel dividend distribution, rotational ROSCA payout schedules, and capped late-contribution penalties.
+10. **`PaymentSchedule` (`lib/src/schedule.dart`):** Recurring monthly payment schedules with month-end clamping, exact-cent conservation, and automatic SA business-day roll (`following`/`preceding`).
 
 ## Quick Start
 See [`example/kwota_stokvela_example.dart`](../example/kwota_stokvela_example.dart) and run:
