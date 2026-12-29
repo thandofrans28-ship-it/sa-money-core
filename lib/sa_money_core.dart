@@ -6,5 +6,6 @@ export 'src/invoice.dart';
 export 'src/loan.dart';
 export 'src/money.dart';
 export 'src/rounding.dart';
+export 'src/sa_business_days.dart';
 export 'src/vat.dart';
 export 'src/zar.dart';
