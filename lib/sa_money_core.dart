@@ -10,5 +10,6 @@ export 'src/rounding.dart';
 export 'src/sa_business_days.dart';
 export 'src/schedule.dart';
 export 'src/stokvel.dart';
+export 'src/tax_brackets.dart';
 export 'src/vat.dart';
 export 'src/zar.dart';
