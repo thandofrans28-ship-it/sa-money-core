@@ -9,7 +9,6 @@ topics:
   - currency
   - south-africa
   - vat
-publish_to: none # Remove upon Owner approval for pub.dev publication
 
 environment:
   sdk: ^3.5.0
