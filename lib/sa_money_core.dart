@@ -2,6 +2,7 @@
 library;
 
 export 'src/cashflow.dart';
+export 'src/fx.dart';
 export 'src/invoice.dart';
 export 'src/loan.dart';
 export 'src/money.dart';
