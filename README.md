@@ -32,11 +32,11 @@ void main() {
     discountPercent: 0.0,
     rate: const VatRate.standard(),
   );
-  print(Zar.format(invoice.total)); // R 1 400,00
+  print(Zar.format(invoice.total)); // R1 400,00
 }
 ```
 
-See [example/kwota_stokvela_example.dart](example/kwota_stokvela_example.dart) and [doc/INTEGRATION_GUIDE.md](doc/INTEGRATION_GUIDE.md).
+See [example/kwota_stokvela_example.dart](example/kwota_stokvela_example.dart), [doc/TUTORIAL_SA_FINTECH.md](doc/TUTORIAL_SA_FINTECH.md), [doc/INTEGRATION_GUIDE.md](doc/INTEGRATION_GUIDE.md), and [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Disclaimer
 
