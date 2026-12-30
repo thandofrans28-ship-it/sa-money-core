@@ -14,6 +14,7 @@ Floating-point `double` arithmetic silently loses cents on VAT, discounts, and m
 - **`MoneyRounding`** — explicit `halfUp`, `halfEven`, `floor`, and `ceiling` policies with IEEE 754 half-cent epsilon protection.
 - **`SaBusinessDays` & `PaymentSchedule`** — statutory South African public holidays (Public Holidays Act 36 of 1994, Sunday-to-Monday observance, Easter computus) and business-day-adjusted monthly debit schedules.
 - **`StokvelLedger`** — exact-cent proportional year-end stokvel dividend distribution, rotational ROSCA schedules, and capped penalties.
+- **`BudgetAllocator` & `PaymentAllocator`** — exact-cent ratio & 50/30/20 budgeting, planned-vs-actual variance reconciliation, and FIFO / priority-waterfall / pro-rata payment allocation with strict penny conservation.
 - **`FxRate`, `ProgressiveTaxCalculator` & `SarsTaxYear20252026`** — deterministic offline FX snapshots with basis-point spreads, parameterized progressive tax-bracket calculations, and official SARS 2025/2026 PIT statutory brackets, age rebates, and Section 6A medical scheme tax credits.
 - **`Zar`** — South African currency formatting (`R 1 234,56`) and exact English words.
 
