@@ -98,5 +98,101 @@ void main() {
       );
       expect(realVal.cents, 6139133);
     });
+
+    test('xnpv and xirr match regular npv and irr when dates are exactly 365 days apart', () {
+      final t0 = DateTime.utc(2025, 1, 1);
+      final dated = [
+        DatedCashFlow(date: t0, amount: Money.fromRand(-100000)),
+        DatedCashFlow(date: t0.add(const Duration(days: 365)), amount: Money.fromRand(40000)),
+        DatedCashFlow(date: t0.add(const Duration(days: 730)), amount: Money.fromRand(40000)),
+        DatedCashFlow(date: t0.add(const Duration(days: 1095)), amount: Money.fromRand(40000)),
+      ];
+      final regular = dated.map((c) => c.amount).toList();
+
+      final xnpv10 = CashFlowCalculator.xnpv(
+        cashFlows: dated,
+        annualDiscountRate: 0.10,
+      );
+      final npv10 = CashFlowCalculator.netPresentValue(
+        cashFlows: regular,
+        discountRate: 0.10,
+      );
+      expect(xnpv10, equals(npv10));
+
+      final xirrVal = CashFlowCalculator.xirr(dated);
+      final irrVal = CashFlowCalculator.internalRateOfReturn(regular);
+      expect(xirrVal, closeTo(irrVal, 1e-8));
+    });
+
+    test('xnpv and xirr match classic Excel irregular-date reference and are invariant to input order', () {
+      // Classic Excel XNPV / XIRR documentation benchmark:
+      // -10,000 on 2008-01-01; +2,750 on 2008-03-01; +4,250 on 2008-10-30;
+      // +3,250 on 2009-02-15; +2,750 on 2009-04-01
+      // At 9% -> XNPV = R2,086.65 (208665 cents); XIRR = 0.373362535
+      final flows = [
+        DatedCashFlow(date: DateTime.utc(2008, 1, 1), amount: Money.fromRand(-10000)),
+        DatedCashFlow(date: DateTime.utc(2008, 3, 1), amount: Money.fromRand(2750)),
+        DatedCashFlow(date: DateTime.utc(2008, 10, 30), amount: Money.fromRand(4250)),
+        DatedCashFlow(date: DateTime.utc(2009, 2, 15), amount: Money.fromRand(3250)),
+        DatedCashFlow(date: DateTime.utc(2009, 4, 1), amount: Money.fromRand(2750)),
+      ];
+      final shuffled = [flows[3], flows[0], flows[4], flows[1], flows[2]];
+
+      final npv = CashFlowCalculator.xnpv(
+        cashFlows: flows,
+        annualDiscountRate: 0.09,
+      );
+      expect(npv.cents, equals(208665));
+      expect(
+        CashFlowCalculator.xnpv(cashFlows: shuffled, annualDiscountRate: 0.09),
+        equals(npv),
+      );
+
+      final rate = CashFlowCalculator.xirr(flows);
+      expect(rate, closeTo(0.373362535, 1e-6));
+      expect(CashFlowCalculator.xirr(shuffled), closeTo(rate, 1e-9));
+
+      // Root verification: XNPV(XIRR) == 0 within 1 cent
+      final residual = CashFlowCalculator.xnpv(
+        cashFlows: flows,
+        annualDiscountRate: rate,
+      );
+      expect(residual.cents.abs(), lessThanOrEqualTo(1));
+    });
+
+    test('xnpv and xirr reject invalid inputs', () {
+      expect(
+        () => CashFlowCalculator.xnpv(cashFlows: const [], annualDiscountRate: 0.1),
+        throwsArgumentError,
+      );
+      expect(
+        () => CashFlowCalculator.xnpv(
+          cashFlows: [DatedCashFlow(date: DateTime.utc(2025, 1, 1), amount: Money.fromRand(100))],
+          annualDiscountRate: -1.0,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => CashFlowCalculator.xnpv(
+          cashFlows: [DatedCashFlow(date: DateTime.utc(2025, 1, 1), amount: Money.fromRand(100))],
+          annualDiscountRate: double.nan,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => CashFlowCalculator.xirr([
+          DatedCashFlow(date: DateTime.utc(2025, 1, 1), amount: Money.fromRand(-100)),
+          DatedCashFlow(date: DateTime.utc(2025, 1, 1), amount: Money.fromRand(120)),
+        ]),
+        throwsArgumentError,
+      );
+      expect(
+        () => CashFlowCalculator.xirr([
+          DatedCashFlow(date: DateTime.utc(2025, 1, 1), amount: Money.fromRand(100)),
+          DatedCashFlow(date: DateTime.utc(2026, 1, 1), amount: Money.fromRand(120)),
+        ]),
+        throwsArgumentError,
+      );
+    });
   });
 }

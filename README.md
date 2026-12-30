@@ -10,11 +10,11 @@ Floating-point `double` arithmetic silently loses cents on VAT, discounts, and m
 
 - **`Money`** — exact integer-cent arithmetic, SA & machine string parsing (`R1 234,56`, `1234.56`), and penny-perfect largest-remainder `allocate()`.
 - **`VatBreakdown` & `InvoiceCalculator`** — SARS 15% standard & custom VAT rates, `TaxTreatment` (`standard`, `zeroRated`, `exempt`), proportional discount apportionment, and SARS VAT Act s64 `fromInclusive()`.
-- **`LoanCalculator` & `CashFlowCalculator`** — exact-cent monthly amortisation schedules with guaranteed R0.00 final balance closure, EAR, NPV, safeguarded IRR, savings projections, and CPI real-value deflation.
+- **`LoanCalculator` & `CashFlowCalculator`** — exact-cent monthly amortisation schedules with guaranteed R0.00 final balance closure, EAR, NPV, safeguarded IRR, irregular-date `xnpv()`/`xirr()` (Actual/365), savings projections, and CPI real-value deflation.
 - **`MoneyRounding`** — explicit `halfUp`, `halfEven`, `floor`, and `ceiling` policies with IEEE 754 half-cent epsilon protection.
 - **`SaBusinessDays` & `PaymentSchedule`** — statutory South African public holidays (Public Holidays Act 36 of 1994, Sunday-to-Monday observance, Easter computus) and business-day-adjusted monthly debit schedules.
 - **`StokvelLedger`** — exact-cent proportional year-end stokvel dividend distribution, rotational ROSCA schedules, and capped penalties.
-- **`FxRate` & `ProgressiveTaxCalculator`** — deterministic offline FX snapshots with basis-point spreads and parameterized progressive tax-bracket & rebate calculations.
+- **`FxRate`, `ProgressiveTaxCalculator` & `SarsTaxYear20252026`** — deterministic offline FX snapshots with basis-point spreads, parameterized progressive tax-bracket calculations, and official SARS 2025/2026 PIT statutory brackets, age rebates, and Section 6A medical scheme tax credits.
 - **`Zar`** — South African currency formatting (`R 1 234,56`) and exact English words.
 
 ## Quick Start

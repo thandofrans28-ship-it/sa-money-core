@@ -2,6 +2,15 @@ import 'dart:math' as math;
 
 import 'money.dart';
 
+/// A dated cash flow entry for irregular-interval [CashFlowCalculator.xnpv]
+/// and [CashFlowCalculator.xirr] calculations.
+class DatedCashFlow {
+  const DatedCashFlow({required this.date, required this.amount});
+
+  final DateTime date;
+  final Money amount;
+}
+
 /// Cash-flow, savings, inflation, and effective-rate calculations built on exact integer cents.
 abstract final class CashFlowCalculator {
   /// Effective Annual Rate (EAR) from nominal annual rate compounded [periodsPerYear] times/year.
@@ -120,5 +129,117 @@ abstract final class CashFlowCalculator {
     }
     final factor = math.pow(1.0 + annualInflationRate, years).toDouble();
     return Money((nominalAmount.cents / factor).round());
+  }
+
+  /// Net Present Value for irregular calendar dates using the standard
+  /// Actual/365 day-count convention (matching Excel/LibreOffice `XNPV`).
+  ///
+  /// Uses the earliest calendar date in [cashFlows] as `t0` regardless of
+  /// input order, normalizing timestamps to UTC dates so local daylight-saving
+  /// transitions do not skew day counts.
+  static Money xnpv({
+    required List<DatedCashFlow> cashFlows,
+    required double annualDiscountRate,
+  }) {
+    if (cashFlows.isEmpty) {
+      throw ArgumentError.value(cashFlows, 'cashFlows', 'Must not be empty');
+    }
+    if (annualDiscountRate.isNaN ||
+        annualDiscountRate.isInfinite ||
+        annualDiscountRate <= -1.0) {
+      throw ArgumentError.value(
+        annualDiscountRate,
+        'annualDiscountRate',
+        'Must be finite and > -1.0',
+      );
+    }
+    final sorted = List<DatedCashFlow>.from(cashFlows)
+      ..sort((a, b) => a.date.compareTo(b.date));
+    final t0 = DateTime.utc(
+      sorted.first.date.year,
+      sorted.first.date.month,
+      sorted.first.date.day,
+    );
+    var totalCents = 0.0;
+    for (final cf in sorted) {
+      final d = DateTime.utc(cf.date.year, cf.date.month, cf.date.day);
+      final years = d.difference(t0).inDays / 365.0;
+      totalCents += cf.amount.cents / math.pow(1.0 + annualDiscountRate, years);
+    }
+    return Money(totalCents.round());
+  }
+
+  /// Internal Rate of Return for irregular calendar dates using the Actual/365
+  /// convention (matching Excel/LibreOffice `XIRR`), solved via safeguarded
+  /// bisection on `[-0.99, 10.0]`.
+  ///
+  /// Uses the earliest calendar date in [cashFlows] as `t0` regardless of
+  /// input order.
+  static double xirr(
+    List<DatedCashFlow> cashFlows, {
+    double tolerance = 1e-9,
+    int maxIterations = 200,
+  }) {
+    if (cashFlows.length < 2) {
+      throw ArgumentError('At least two dated cash flows required for XIRR');
+    }
+    if (tolerance.isNaN || tolerance <= 0) {
+      throw ArgumentError.value(tolerance, 'tolerance', 'Must be > 0');
+    }
+    if (maxIterations <= 0) {
+      throw ArgumentError.value(maxIterations, 'maxIterations', 'Must be > 0');
+    }
+    final hasPos = cashFlows.any((c) => c.amount.cents > 0);
+    final hasNeg = cashFlows.any((c) => c.amount.cents < 0);
+    if (!hasPos || !hasNeg) {
+      throw ArgumentError(
+        'Cash flows must contain at least one positive and one negative value',
+      );
+    }
+    final sorted = List<DatedCashFlow>.from(cashFlows)
+      ..sort((a, b) => a.date.compareTo(b.date));
+    final t0 = DateTime.utc(
+      sorted.first.date.year,
+      sorted.first.date.month,
+      sorted.first.date.day,
+    );
+    final yearOffsets = sorted.map((cf) {
+      final d = DateTime.utc(cf.date.year, cf.date.month, cf.date.day);
+      return d.difference(t0).inDays / 365.0;
+    }).toList();
+    if (yearOffsets.last == 0.0) {
+      throw ArgumentError('Dated cash flows must span at least two distinct dates');
+    }
+
+    double xnpvRaw(double r) {
+      var sum = 0.0;
+      for (var i = 0; i < sorted.length; i++) {
+        sum += sorted[i].amount.cents / math.pow(1.0 + r, yearOffsets[i]);
+      }
+      return sum;
+    }
+
+    var lo = -0.99;
+    var hi = 10.0;
+    var fLo = xnpvRaw(lo);
+    var fHi = xnpvRaw(hi);
+    if (fLo * fHi > 0) {
+      throw StateError('Unable to bracket XIRR root within [-99%, 1000%]');
+    }
+    for (var i = 0; i < maxIterations; i++) {
+      final mid = 0.5 * (lo + hi);
+      final fMid = xnpvRaw(mid);
+      if (fMid.abs() < 1e-6 || (hi - lo) * 0.5 < tolerance) {
+        return mid;
+      }
+      if (fLo * fMid <= 0) {
+        hi = mid;
+        fHi = fMid;
+      } else {
+        lo = mid;
+        fLo = fMid;
+      }
+    }
+    return 0.5 * (lo + hi);
   }
 }
