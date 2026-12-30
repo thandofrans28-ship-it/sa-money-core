@@ -24,11 +24,12 @@ Floating-point `double` arithmetic silently loses cents on VAT, discounts, and m
 import 'package:sa_money_core/sa_money_core.dart';
 
 void main() {
-  final invoice = VatBreakdown.calculate(
+  final invoice = VatBreakdown.compute(
     lines: [
       (lineTotal: Money.fromRand(1000.00), treatment: TaxTreatment.standard),
       (lineTotal: Money.fromRand(250.00), treatment: TaxTreatment.zeroRated),
     ],
+    discountPercent: 0.0,
     rate: const VatRate.standard(),
   );
   print(Zar.format(invoice.total)); // R 1 400,00
